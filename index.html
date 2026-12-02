@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DupeTrace — dupe forensics and rollback for Paper servers</title>
+<meta name="description" content="DupeTrace records every container click, hopper move and pickup, scores the suspicious ones, tells you who did what, and removes the surplus with one command — with a full backup and an undo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DupeTrace — dupe forensics and rollback">
+<meta property="og:description" content="Find out who duped, what they took, and put it back.">
+<meta property="og:image" content="img/00-thumbnail.webp">
+<link rel="icon" href="img/00-thumbnail.webp">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="./"><span class="dot"></span>DupeTrace <span class="ver">0.1.2</span></a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#commands">Commands</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Paper 1.21.11 – 26.3 · Folia 26.3 · Java 21+</p>
+      <h1>Find out who <em>duped</em>, what they took, and put it back.</h1>
+      <p class="lede">DupeTrace records every container click, hopper move and pickup, scores the suspicious ones, and hands you the exact inventory diff — with a backup and an undo for every change.</p>
+      <div class="buy-row">
+        <button class="buy" id="buy" type="button">Buy for $14.99</button>
+        <span class="meta">one-time · updates within 1.x included</span>
+      </div>
+      <p class="note" id="buy-note">Checkout is not live yet. Email <a href="mailto:azikdev23@gmail.com">azikdev23@gmail.com</a> and you will get the jar and a reply the same day.</p>
+    </div>
+
+    <aside class="card">
+      <h2>On paper</h2>
+      <dl class="spec">
+        <dt>Server</dt><dd>Paper 1.21.11 – 26.3</dd>
+        <dt>Folia</dt><dd>supported</dd>
+        <dt>Java</dt><dd>21+</dd>
+        <dt>Dependencies</dt><dd>none</dd>
+        <dt>Storage</dt><dd>flat TSV</dd>
+        <dt>Outbound traffic</dt><dd>your webhook only</dd>
+        <dt>Rollback</dt><dd>preview · confirm · undo</dd>
+        <dt>License</dt><dd>no key, no activation</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2 class="sec">Three questions, one plugin</h2>
+      <p class="sub">Vanilla logs who opened a container. It does not log what moved, how much of it, or where it went. DupeTrace answers the three questions you actually have at 4am.</p>
+
+      <div class="grid3">
+        <div class="feature">
+          <span class="num">01 / capture</span>
+          <h3>Every item movement</h3>
+          <p>Container clicks with the clicked <em>and</em> cursor stack, hopper moves, pickups, drops, item frames, deaths and joins — written asynchronously to an append-only TSV.</p>
+        </div>
+        <div class="feature">
+          <span class="num">02 / detect</span>
+          <h3>Scored, not blocked</h3>
+          <p>Slot overflow, rapid acquisition and swap anomalies are scored. Nothing is cancelled and no event is slowed down; the scores go to Discord and to <code>/dupetrace top</code>.</p>
+        </div>
+        <div class="feature">
+          <span class="num">03 / roll back</span>
+          <h3>Surplus removed, reversibly</h3>
+          <p>Preview the exact stacks, confirm, and only those stacks are removed. A full inventory snapshot is written first, so every apply has an undo.</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="img/01-top.webp" width="1920" height="1028" alt="dupetrace top output ranking suspects by weighted score" loading="lazy">
+        <figcaption>dupetrace top 30 — ranked by weighted score, not raw counts</figcaption>
+      </figure>
+      <figure>
+        <img src="img/03a-rollback-preview.webp" width="1920" height="1028" alt="rollback preview showing the exact surplus stacks before anything is removed" loading="lazy">
+        <figcaption>rollback preview — the exact surplus, before anything is touched</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="commands">
+    <div class="wrap">
+      <h2 class="sec">What you type</h2>
+      <p class="sub">No GUI, no dashboard to keep running. The commands work from console, and <code>/dupetrace audit</code> works for offline players.</p>
+      <pre><code><span class="p">/dupetrace top 30</span>          <span class="c">→ who is flagged in the last 30 minutes</span>
+<span class="p">/dupetrace audit Steve</span>     <span class="c">→ Steve's last 20 events, works while he is offline</span>
+<span class="p">/dupetrace show 3</span>          <span class="c">→ the third most recent event, in full</span>
+
+<span class="p">/dupetrace rollback Steve diamond 1</span>            <span class="c">→ preview: "DIAMOND x73"</span>
+<span class="p">/dupetrace rollback Steve diamond 1 confirm</span>    <span class="c">→ removes 73, writes a backup</span>
+<span class="p">/dupetrace undo Steve &lt;backupId&gt;</span>               <span class="c">→ exact inventory restore</span></code></pre>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2 class="sec">Install</h2>
+      <div class="two">
+        <div>
+          <h3>Drop it in, start once</h3>
+          <pre><code>plugins/
+└── DupeTrace-0.1.2.jar</code></pre>
+          <p class="sub" style="margin:16px 0 0">On first start DupeTrace creates <code>config.yml</code>, <code>audit/events.tsv</code> and <code>backups/</code>. Nothing is blocked or deleted on install — the plugin only reads events until you run a rollback.</p>
+        </div>
+        <div>
+          <h3>Then check it</h3>
+          <pre><code><span class="p">/dupetrace status</span>     <span class="c">→ capture running, license state</span>
+<span class="p">/dupetrace top 30</span>     <span class="c">→ anything flagged yet?</span>
+<span class="p">/dupetrace audit You</span>  <span class="c">→ open a chest, move an item, look</span></code></pre>
+          <p class="sub" style="margin:16px 0 0">Configuration is one YAML file with live reload. Your audit log and backups survive plugin updates, restarts and world resets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="sec">Before you buy</h2>
+      <div class="faq">
+        <details open>
+          <summary>Does it prevent dupes?</summary>
+          <p>No, and it does not pretend to. DupeTrace is accountability: it shows what happened, who did it and how to undo it. Prevention is a different class of plugin.</p>
+        </details>
+        <details>
+          <summary>Does it need a database or a key server?</summary>
+          <p>No. History lives in a flat TSV file that you can grep, ship to a spreadsheet or rotate yourself. The plugin makes no outbound requests except the Discord webhook you configure.</p>
+        </details>
+        <details>
+          <summary>How is the license handled?</summary>
+          <p>Your purchase is the license. The jar is unlocked: no key to paste, no activation step, no trial countdown. Reinstalling or migrating the server does not require a new key.</p>
+        </details>
+        <details>
+          <summary>Will rollback fight with my economy plugin?</summary>
+          <p>Rollback edits player inventories and writes a snapshot first. It does not touch balances in economy plugins — if your dupe inflated a balance, fix that in your economy plugin; DupeTrace gives you the item evidence to size it.</p>
+        </details>
+        <details>
+          <summary>What about Folia?</summary>
+          <p>DupeTrace is Folia-aware: capture is off-thread and region-safe, and rollback runs on the owning region thread.</p>
+        </details>
+        <details>
+          <summary>How do I get the file?</summary>
+          <p>The download link is issued immediately after checkout, so there is nothing to wait for. Keep the jar with your other server plugins.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>DupeTrace 0.1.2 · support and refunds: <a href="mailto:azikdev23@gmail.com">azikdev23@gmail.com</a></div>
+    <nav>
+      <a href="terms.html">Terms</a>
+      <a href="refunds.html">Refunds</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p class="legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. You must comply with Mojang's Commercial Usage Guidelines for your server. Checkout is processed by Paddle.com Market Ltd as merchant of record.</p>
+  </div>
+</footer>
+
+<script>
+  // Paddle checkout. Fill this in once the Paddle account and price exist:
+  //   window.DUPETRACE_PADDLE = { environment: "sandbox" | "production", clientToken: "test_..." | "live_...", priceId: "pri_..." };
+  // With no priceId the button falls back to a direct email, which is the state before checkout goes live.
+  (function () {
+    var cfg = window.DUPETRACE_PADDLE || {};
+    var button = document.getElementById("buy");
+    var note = document.getElementById("buy-note");
+    if (!cfg.priceId) {
+      // No checkout configured yet: the button still has to do something useful.
+      button.addEventListener("click", function () {
+        window.location.href = "mailto:azikdev23@gmail.com?subject=DupeTrace%20purchase&body=I%20would%20like%20to%20buy%20DupeTrace%200.1.2%20for%20%2414.99.";
+      });
+      return;
+    }
+
+    var script = document.createElement("script");
+    script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
+    script.onload = function () {
+      if (cfg.environment === "sandbox") Paddle.Environment.set("sandbox");
+      Paddle.Initialize({ token: cfg.clientToken });
+      button.addEventListener("click", function () {
+        Paddle.Checkout.open({
+          items: [{ priceId: cfg.priceId, quantity: 1 }],
+          settings: { displayMode: "overlay", theme: "dark", locale: "en" }
+        });
+      });
+      note.hidden = true;
+    };
+    script.onerror = function () { note.hidden = false; };
+    document.head.appendChild(script);
+  })();
+</script>
+</body>
+</html>
