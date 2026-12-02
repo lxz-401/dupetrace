@@ -6,9 +6,11 @@
 <title>DupeTrace — dupe forensics and rollback for Paper servers</title>
 <meta name="description" content="DupeTrace records every container click, hopper move and pickup, scores the suspicious ones, tells you who did what, and removes the surplus with one command — with a full backup and an undo.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lxz-401.github.io/dupetrace/">
 <meta property="og:title" content="DupeTrace — dupe forensics and rollback">
 <meta property="og:description" content="Find out who duped, what they took, and put it back.">
-<meta property="og:image" content="img/00-thumbnail.webp">
+<meta property="og:image" content="https://lxz-401.github.io/dupetrace/img/00-thumbnail.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/00-thumbnail.webp">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -36,7 +38,7 @@
         <button class="buy" id="buy" type="button">Buy for $14.99</button>
         <span class="meta">one-time · updates within 1.x included</span>
       </div>
-      <p class="note" id="buy-note">Checkout is not live yet. Email <a href="mailto:azikdev23@gmail.com">azikdev23@gmail.com</a> and you will get the jar and a reply the same day.</p>
+      <p class="note" id="buy-note" hidden>Checkout is not live yet. Email <a href="mailto:azikdev23@gmail.com">azikdev23@gmail.com</a> and you will get the jar and a reply the same day.</p>
     </div>
 
     <aside class="card">
@@ -109,8 +111,9 @@
         <div>
           <h3>Drop it in, start once</h3>
           <pre><code>plugins/
-└── DupeTrace-0.1.2.jar</code></pre>
+└── DupeTrace-0.1.2-marketplace.jar</code></pre>
           <p class="sub" style="margin:16px 0 0">On first start DupeTrace creates <code>config.yml</code>, <code>audit/events.tsv</code> and <code>backups/</code>. Nothing is blocked or deleted on install — the plugin only reads events until you run a rollback.</p>
+          <p class="sub" style="margin:8px 0 0">The downloaded file keeps the <code>-marketplace</code> suffix; renaming it is safe, Bukkit reads the plugin name from inside the jar.</p>
         </div>
         <div>
           <h3>Then check it</h3>
@@ -145,7 +148,7 @@
         </details>
         <details>
           <summary>What about Folia?</summary>
-          <p>DupeTrace is Folia-aware: capture is off-thread and region-safe, and rollback runs on the owning region thread.</p>
+          <p>DupeTrace is Folia-aware: capture runs off-thread and rollback on the owning region thread. Item-frame and TNT capture are verified on Folia; the full player-click rollback flow is verified on Paper and implemented for Folia.</p>
         </details>
         <details>
           <summary>How do I get the file?</summary>
@@ -178,6 +181,7 @@
     var note = document.getElementById("buy-note");
     if (!cfg.priceId) {
       // No checkout configured yet: the button still has to do something useful.
+      note.hidden = false;
       button.addEventListener("click", function () {
         window.location.href = "mailto:azikdev23@gmail.com?subject=DupeTrace%20purchase&body=I%20would%20like%20to%20buy%20DupeTrace%200.1.2%20for%20%2414.99.";
       });
