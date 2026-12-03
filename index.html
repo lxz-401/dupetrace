@@ -172,9 +172,14 @@
 </footer>
 
 <script>
-  // Paddle checkout. Fill this in once the Paddle account and price exist:
-  //   window.DUPETRACE_PADDLE = { environment: "sandbox" | "production", clientToken: "test_..." | "live_...", priceId: "pri_..." };
-  // With no priceId the button falls back to a direct email, which is the state before checkout goes live.
+  // Paddle checkout. The sandbox values below exercise the full flow with a test card;
+  // swap environment to "production", clientToken to "live_..." and the priceId to the
+  // live price before taking real money. With no priceId the button falls back to email.
+  window.DUPETRACE_PADDLE = {
+    environment: "sandbox",
+    clientToken: "test_e572ba79abf181faa024c1c829f",
+    priceId: "pri_01m8y44rj6h7f7584c4eje20av"
+  };
   (function () {
     var cfg = window.DUPETRACE_PADDLE || {};
     var button = document.getElementById("buy");
@@ -196,7 +201,12 @@
       button.addEventListener("click", function () {
         Paddle.Checkout.open({
           items: [{ priceId: cfg.priceId, quantity: 1 }],
-          settings: { displayMode: "overlay", theme: "dark", locale: "en" }
+          settings: {
+            displayMode: "overlay",
+            theme: "dark",
+            locale: "en",
+            successUrl: new URL("thanks.html", window.location.href).href
+          }
         });
       });
       note.hidden = true;
