@@ -172,14 +172,11 @@
 </footer>
 
 <script>
-  // Paddle checkout. The sandbox values below exercise the full flow with a test card;
-  // swap environment to "production", clientToken to "live_..." and the priceId to the
-  // live price before taking real money. With no priceId the button falls back to email.
-  window.DUPETRACE_PADDLE = {
-    environment: "sandbox",
-    clientToken: "test_e572ba79abf181faa024c1c829f",
-    priceId: "pri_01m8y44rj6h7f7584c4eje20av"
-  };
+  // Paddle checkout. Both environments are configured and tested; the values live in
+  // docs/STORE-SITE.md §3 (sandbox first, then live once the account is verified).
+  // Uncomment and paste the block here to enable the checkout. With no priceId the
+  // button falls back to email, which is the state while the live account awaits KYC.
+  // window.DUPETRACE_PADDLE = { environment: "...", clientToken: "...", priceId: "..." };
   (function () {
     var cfg = window.DUPETRACE_PADDLE || {};
     var button = document.getElementById("buy");
